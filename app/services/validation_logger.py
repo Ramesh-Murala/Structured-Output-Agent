@@ -25,7 +25,10 @@ class ValidationLogger:
             "error_type": error_type,
             # Pydantic error input/context and free-text messages can contain
             # personal data. Persist only an allowlist of structural metadata.
-            "details": [{"type": d.get("type", error_type), "loc": d.get("loc", [])}
+            # Unexpected object keys are model output, not schema metadata.
+            # Their locations may themselves contain personal data.
+            "details": [{"type": d.get("type", error_type),
+                         "loc": [] if d.get("type") == "extra_forbidden" else d.get("loc", [])}
                         for d in details],
             "output_characters": len(raw_output),
         }
