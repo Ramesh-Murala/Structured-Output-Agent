@@ -72,3 +72,17 @@ def test_nesting_budget_ignores_brackets_inside_strings() -> None:
     brackets = "[{" * (MAX_JSON_NESTING_DEPTH + 1)
 
     assert parse_json_object('{"value":"' + brackets + '"}') == {"value": brackets}
+
+
+def test_nesting_budget_handles_escaped_quotes_and_backslashes() -> None:
+    import json
+
+    # An escaped quote must not end the string; an escaped backslash must
+    # not hide its closing quote and the deeply nested structure after it.
+    quoted = '" ' + "[" * (MAX_JSON_NESTING_DEPTH + 1)
+    assert parse_json_object(json.dumps({"value": quoted})) == {"value": quoted}
+
+    payload = '{"value":"\\\\",' + '"nested":' + "[" * MAX_JSON_NESTING_DEPTH
+    payload += "0" + "]" * MAX_JSON_NESTING_DEPTH + "}"
+    with pytest.raises(JSONParseError, match="nesting exceeds"):
+        parse_json_object(payload)
