@@ -282,3 +282,12 @@ def test_retry_prompt_truncates_oversized_invalid_output() -> None:
     assert raw_output not in prompt
     assert "[previous response truncated]" in prompt
     assert "x" * MAX_RETRY_OUTPUT_CHARACTERS in prompt
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf")])
+def test_agent_rejects_nonfinite_deadline(timeout: float, tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="finite and positive"):
+        StructuredOutputAgent(
+            provider=MockProvider([]),
+            validation_logger=ValidationLogger(tmp_path / "failures.jsonl"),
+            request_timeout_seconds=timeout,
+        )
