@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import math
 from time import perf_counter
 from typing import Any
 
@@ -20,8 +21,8 @@ class StructuredOutputAgent:
         self, provider: LLMProvider, validation_logger: ValidationLogger,
         request_timeout_seconds: float = 30.0,
     ) -> None:
-        if request_timeout_seconds <= 0:
-            raise ValueError("request_timeout_seconds must be positive")
+        if not math.isfinite(request_timeout_seconds) or request_timeout_seconds <= 0:
+            raise ValueError("request_timeout_seconds must be finite and positive")
         self.request_timeout_seconds = request_timeout_seconds
         self.provider = provider
         self.validation_logger = validation_logger
