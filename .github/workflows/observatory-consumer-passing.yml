@@ -1,0 +1,15 @@
+name: Observatory consumer - Passing
+on:
+  push:
+    branches: [test/observatory-v010-consumer]
+permissions:
+  contents: read
+jobs:
+  saved-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Ramesh-Murala/LLM-Observatory@a2b4e895850394d93c801eba6db7ee2ea1b40f03
+        with:
+          baseline: eval/baseline.json
+          candidate: eval/passing.json
