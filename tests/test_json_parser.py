@@ -86,3 +86,24 @@ def test_nesting_budget_handles_escaped_quotes_and_backslashes() -> None:
     payload += "0" + "]" * MAX_JSON_NESTING_DEPTH + "}"
     with pytest.raises(JSONParseError, match="nesting exceeds"):
         parse_json_object(payload)
+
+
+def test_accepts_exact_integer_digit_budget() -> None:
+    digits = "9" * MAX_INTEGER_DIGITS
+    assert parse_json_object('{"value":' + digits + '}')["value"] == int(digits)
+
+
+def test_accepts_exact_output_character_budget() -> None:
+    prefix, suffix = '{"value":"', '"}'
+    text = "x" * (MAX_JSON_CHARACTERS - len(prefix) - len(suffix))
+    assert parse_json_object(prefix + text + suffix) == {"value": text}
+
+
+def test_accepts_exact_structural_depth_budget() -> None:
+    levels = MAX_JSON_NESTING_DEPTH - 1  # The enclosing object is also one level.
+    payload = '{"value":' + "[" * levels + "0" + "]" * levels + "}"
+    value = parse_json_object(payload)["value"]
+    for _ in range(levels):
+        assert isinstance(value, list) and len(value) == 1
+        value = value[0]
+    assert value == 0
